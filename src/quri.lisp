@@ -295,6 +295,8 @@ mutated."
       ;; Step 5
       (when (null (uri-path merged-uri))
         (setf (uri-path merged-uri) (uri-path base))
+        (unless (uri-query merged-uri)
+          (setf (uri-query merged-uri) (uri-query base)))
         (return-merged-uri))
       ;; Step 6
       (alexandria:when-let* ((p (uri-path merged-uri))
