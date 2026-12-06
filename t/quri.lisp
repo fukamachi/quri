@@ -180,4 +180,40 @@
         (is (symbol-name (type-of merged-uri))
             (symbol-name (type-of *base-uri*)))))))
 
+;; RFC 3986 Section 5.4.1 "Normal Examples".
+(defparameter *rfc3986-base-uri* "http://a/b/c/d;p?q")
+
+(defparameter *rfc3986-normal-examples*
+  '(("g:h" . "g:h")
+    ("g" . "http://a/b/c/g")
+    ("./g" . "http://a/b/c/g")
+    ("g/" . "http://a/b/c/g/")
+    ("/g" . "http://a/g")
+    ("//g" . "http://g")
+    ("?y" . "http://a/b/c/d;p?y")
+    ("g?y" . "http://a/b/c/g?y")
+    ("#s" . "http://a/b/c/d;p?q#s")
+    ("g#s" . "http://a/b/c/g#s")
+    ("g?y#s" . "http://a/b/c/g?y#s")
+    (";x" . "http://a/b/c/;x")
+    ("g;x" . "http://a/b/c/g;x")
+    ("g;x?y#s" . "http://a/b/c/g;x?y#s")
+    ("" . "http://a/b/c/d;p?q")
+    ("." . "http://a/b/c/")
+    ("./" . "http://a/b/c/")
+    (".." . "http://a/b/")
+    ("../" . "http://a/b/")
+    ("../g" . "http://a/b/g")
+    ("../.." . "http://a/")
+    ("../../" . "http://a/")
+    ("../../g" . "http://a/g")
+    ;; Not in the RFC: the reference's query replaces the base query.
+    ("?y#s" . "http://a/b/c/d;p?y#s")))
+
+(subtest "merge-uris: RFC 3986 normal examples"
+  (loop for (reference . result-uri) in *rfc3986-normal-examples* do
+    (is (render-uri (merge-uris reference *rfc3986-base-uri*)) result-uri
+        (format nil "~S" reference)
+        :test 'string=)))
+
 (finalize)
